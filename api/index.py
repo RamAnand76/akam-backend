@@ -12,7 +12,7 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 try:
-    from app.main import app  # noqa: F401
+    from app.main import app as _target_app  # noqa: F401
 except Exception as exc:
     err_tb = traceback.format_exc()
     boot_err_msg = str(exc)
@@ -20,7 +20,7 @@ except Exception as exc:
     sys.stderr.write(f"[AKAM_BOOT_ERROR] Failed to start application:\n{err_tb}\n")
     sys.stderr.flush()
 
-    async def app(scope, receive, send):
+    async def _target_app(scope, receive, send):
         """Fallback ASGI application when backend initialization fails (e.g. missing env vars)."""
         if scope["type"] == "http":
             body = json.dumps(
@@ -58,3 +58,6 @@ except Exception as exc:
                     "body": body,
                 }
             )
+
+
+app = _target_app
