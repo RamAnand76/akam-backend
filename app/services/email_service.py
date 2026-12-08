@@ -49,6 +49,13 @@ class ResendSender:
                 headers={"Authorization": f"Bearer {settings.RESEND_API_KEY}"},
                 json={"from": settings.EMAIL_FROM, "to": [to], "subject": "Your Akam sign-in code", "text": _body(code, ttl_minutes)},
             )
+            if r.is_error:
+                logger.error(
+                    "resend_api_error",
+                    status_code=r.status_code,
+                    response_body=r.text,
+                    email_from=settings.EMAIL_FROM,
+                )
             r.raise_for_status()
 
 
